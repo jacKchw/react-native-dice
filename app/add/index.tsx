@@ -1,9 +1,10 @@
-import { useRef, useState } from "react"
+import { useState } from "react"
+import { Colors } from "@/constants/Colors"
+import { Ionicons } from "@expo/vector-icons"
 import { AntDesign } from "@expo/vector-icons"
 import { DiceOption, Dice } from ".."
 import { Link, router } from "expo-router"
 import {
-  Button,
   Dimensions,
   ImageBackground,
   Pressable,
@@ -11,21 +12,21 @@ import {
   TextInput,
   View,
   StyleSheet,
+  StatusBar,
+  useColorScheme,
 } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 const styles = StyleSheet.create({
   btn: {
-    backgroundColor: "black",
-    width: Dimensions.get("window").width - 50,
     justifyContent: "center",
-    marginBottom: 5,
-    paddingLeft: 50,
-    paddingRight: 50,
-    padding: 10,
+    alignItems: "center",
+    height: 40,
+    borderRadius: 40,
+    paddingRight: 10,
+    paddingLeft: 10,
   },
   iconBtn: {
-    backgroundColor: "black",
     width: 40,
     height: 40,
     justifyContent: "center",
@@ -50,6 +51,7 @@ const addData = async (diceOption: DiceOption) => {
 }
 
 export default function Index() {
+  const colorScheme = useColorScheme() ?? "light"
   const [name, setName] = useState<string>()
   const [diceInputs, setDiceInputs] = useState<DiceInput[]>([
     { num: undefined, side: undefined },
@@ -83,12 +85,35 @@ export default function Index() {
             alignItems: "center",
             width: Dimensions.get("window").width,
             height: Dimensions.get("window").height,
+            paddingTop: StatusBar.currentHeight,
           }}
         >
+          {/* back button */}
+          <View
+            style={{
+              width: Dimensions.get("window").width,
+              paddingLeft: 25,
+              paddingRight: 25,
+            }}
+          >
+            <Pressable
+              style={{
+                flexDirection: "row",
+                gap: 10,
+                alignSelf: "flex-start",
+              }}
+              onPress={() => {
+                router.back()
+              }}
+            >
+              <Ionicons name="arrow-back" size={24} color="white" />
+              <Text style={{ color: "white", fontSize: 20 }}>Back</Text>
+            </Pressable>
+          </View>
           <TextInput
             style={{
               height: 50,
-              marginTop: 50,
+              marginTop: 20,
               marginBottom: 5,
               paddingRight: 20,
               paddingLeft: 20,
@@ -112,14 +137,27 @@ export default function Index() {
             }}
           >
             <Pressable
-              style={styles.iconBtn}
+              style={{
+                ...styles.iconBtn,
+
+                backgroundColor:
+                  colorScheme === "dark"
+                    ? Colors.dark.background
+                    : Colors.light.background,
+              }}
               onPress={() => {
                 setDiceInputs((prev) => {
                   return [...prev, { num: undefined, side: undefined }]
                 })
               }}
             >
-              <AntDesign name="plus" size={24} color="white" />
+              <AntDesign
+                name="plus"
+                size={24}
+                color={
+                  colorScheme === "dark" ? Colors.dark.text : Colors.light.text
+                }
+              />
             </Pressable>
           </View>
 
@@ -191,7 +229,13 @@ export default function Index() {
                   }}
                 ></TextInput>
                 <Pressable
-                  style={styles.iconBtn}
+                  style={{
+                    ...styles.iconBtn,
+                    backgroundColor:
+                      colorScheme === "dark"
+                        ? Colors.dark.background
+                        : Colors.light.background,
+                  }}
                   onPress={() => {
                     const newList = diceInputs.filter((_, prevIndex) => {
                       return prevIndex !== index
@@ -199,15 +243,49 @@ export default function Index() {
                     setDiceInputs(newList)
                   }}
                 >
-                  <AntDesign name="delete" size={24} color="white" />
+                  <AntDesign
+                    name="delete"
+                    size={24}
+                    color={
+                      colorScheme === "dark"
+                        ? Colors.dark.text
+                        : Colors.light.text
+                    }
+                  />
                 </Pressable>
               </View>
             )
           })}
 
-          <Pressable onPress={handleAdd} style={styles.btn}>
-            <Text style={{ color: "white" }}>confirm</Text>
-          </Pressable>
+          <View
+            style={{
+              alignItems: "flex-start",
+              width: Dimensions.get("window").width - 50,
+              marginTop: 10,
+            }}
+          >
+            <Pressable
+              onPress={handleAdd}
+              style={{
+                ...styles.btn,
+                backgroundColor:
+                  colorScheme === "dark"
+                    ? Colors.dark.background
+                    : Colors.light.background,
+              }}
+            >
+              <Text
+                style={{
+                  color:
+                    colorScheme === "dark"
+                      ? Colors.dark.text
+                      : Colors.light.text,
+                }}
+              >
+                Confirm
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </ImageBackground>
     </View>

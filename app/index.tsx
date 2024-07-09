@@ -9,7 +9,9 @@ import {
   StyleSheet,
   Text,
   View,
+  useColorScheme,
 } from "react-native"
+import { Colors } from "@/constants/Colors"
 import { Link, useFocusEffect } from "expo-router"
 import { ThemedText } from "@/components/ThemedText"
 
@@ -84,7 +86,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   iconBtn: {
-    backgroundColor: "black",
     width: 40,
     height: 40,
     justifyContent: "center",
@@ -94,6 +95,7 @@ const styles = StyleSheet.create({
 })
 
 export default function Index() {
+  const colorScheme = useColorScheme() ?? "light"
   const [rolledDiceResult, setRolledDiceResult] = useState<RollResult>()
   const [diceOptions, setDiceOptions] = useState<DiceOption[]>([])
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
@@ -140,7 +142,10 @@ export default function Index() {
             style={{
               height: 100,
               width: Dimensions.get("window").width - 50,
-              backgroundColor: "white",
+              backgroundColor:
+                colorScheme === "dark"
+                  ? Colors.dark.background
+                  : Colors.light.background,
               marginTop: 50,
               marginBottom: 10,
               padding: 10,
@@ -183,6 +188,17 @@ export default function Index() {
                 </View>
               </>
             )}
+            {!rolledDiceResult && (
+              <View
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  height: 80,
+                }}
+              >
+                <ThemedText type="subtitle">Roll a dice</ThemedText>
+              </View>
+            )}
           </View>
 
           {/* function button */}
@@ -204,7 +220,10 @@ export default function Index() {
                   setDeleteMode(false)
                 }}
                 style={{
-                  backgroundColor: "black",
+                  backgroundColor:
+                    colorScheme === "dark"
+                      ? Colors.dark.background
+                      : Colors.light.background,
                   height: 40,
                   justifyContent: "center",
                   alignItems: "center",
@@ -213,27 +232,67 @@ export default function Index() {
                   paddingLeft: 10,
                 }}
               >
-                <Text style={{ color: "white" }}>Confirm</Text>
+                <Text
+                  style={{
+                    color:
+                      colorScheme === "dark"
+                        ? Colors.dark.text
+                        : Colors.light.text,
+                  }}
+                >
+                  OK
+                </Text>
               </Pressable>
             ) : (
               <>
                 <Link href="/add">
-                  <View style={styles.iconBtn}>
-                    <AntDesign name="plus" size={24} color="white" />
+                  <View
+                    style={{
+                      ...styles.iconBtn,
+                      backgroundColor:
+                        colorScheme === "dark"
+                          ? Colors.dark.background
+                          : Colors.light.background,
+                    }}
+                  >
+                    <AntDesign
+                      name="plus"
+                      size={24}
+                      color={
+                        colorScheme === "dark"
+                          ? Colors.dark.text
+                          : Colors.light.text
+                      }
+                    />
                   </View>
                 </Link>
                 <Pressable
                   onPress={() => {
                     setDeleteMode(true)
                   }}
-                  style={styles.iconBtn}
+                  style={{
+                    ...styles.iconBtn,
+                    backgroundColor:
+                      colorScheme === "dark"
+                        ? Colors.dark.background
+                        : Colors.light.background,
+                  }}
                 >
-                  <AntDesign name="delete" size={24} color="white" />
+                  <AntDesign
+                    name="delete"
+                    size={24}
+                    color={
+                      colorScheme === "dark"
+                        ? Colors.dark.text
+                        : Colors.light.text
+                    }
+                  />
                 </Pressable>
               </>
             )}
           </View>
 
+          {/* dice options list */}
           <ScrollView
             style={{
               width: Dimensions.get("window").width,
@@ -257,10 +316,23 @@ export default function Index() {
                   key={index}
                   style={{
                     ...styles.btn,
-                    backgroundColor: deleteMode ? "#bf0202" : "black",
+                    backgroundColor: deleteMode
+                      ? "#bf0202"
+                      : colorScheme === "dark"
+                      ? Colors.dark.background
+                      : Colors.light.background,
                   }}
                 >
-                  <Text style={{ color: "white" }}>{diceOption.name}</Text>
+                  <Text
+                    style={{
+                      color:
+                        colorScheme === "dark" || deleteMode
+                          ? Colors.dark.text
+                          : Colors.light.text,
+                    }}
+                  >
+                    {diceOption.name}
+                  </Text>
                 </Pressable>
               )
             })}
