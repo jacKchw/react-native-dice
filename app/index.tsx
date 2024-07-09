@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import { AntDesign } from "@expo/vector-icons"
 import {
+  ScrollView,
+  SafeAreaView,
   Dimensions,
-  Image,
   ImageBackground,
   Pressable,
   StyleSheet,
@@ -73,12 +74,14 @@ const setData = async (diceOptions: DiceOption[]) => {
 
 const styles = StyleSheet.create({
   btn: {
+    height: 50,
     width: Dimensions.get("window").width - 50,
     justifyContent: "center",
     marginBottom: 5,
     paddingLeft: 50,
     paddingRight: 50,
     padding: 10,
+    alignSelf: "center",
   },
   iconBtn: {
     backgroundColor: "black",
@@ -124,20 +127,22 @@ export default function Index() {
           flex: 1,
         }}
       >
-        <View
+        <SafeAreaView
           style={{
-            alignItems: "center",
             width: Dimensions.get("window").width,
             height: Dimensions.get("window").height,
+            alignItems: "center",
+            flex: 1,
           }}
         >
+          {/* result display */}
           <View
             style={{
               height: 100,
               width: Dimensions.get("window").width - 50,
               backgroundColor: "white",
-              marginBottom: 50,
               marginTop: 50,
+              marginBottom: 10,
               padding: 10,
             }}
           >
@@ -179,8 +184,11 @@ export default function Index() {
               </>
             )}
           </View>
+
+          {/* function button */}
           <View
             style={{
+              height: 40,
               display: "flex",
               width: Dimensions.get("window").width - 50,
               justifyContent: "flex-end",
@@ -226,32 +234,38 @@ export default function Index() {
             )}
           </View>
 
-          {diceOptions.map((diceOption, index) => {
-            return (
-              <Pressable
-                onPress={() => {
-                  if (deleteMode) {
-                    const newList = diceOptions.filter((_, prevIndex) => {
-                      return prevIndex !== index
-                    })
-                    setData(newList).then(() => {
-                      setDiceOptions(newList)
-                    })
-                    return
-                  }
-                  handleRoll(diceOption)
-                }}
-                key={index}
-                style={{
-                  ...styles.btn,
-                  backgroundColor: deleteMode ? "#bf0202" : "black",
-                }}
-              >
-                <Text style={{ color: "white" }}>{diceOption.name}</Text>
-              </Pressable>
-            )
-          })}
-        </View>
+          <ScrollView
+            style={{
+              width: Dimensions.get("window").width,
+            }}
+          >
+            {diceOptions.map((diceOption, index) => {
+              return (
+                <Pressable
+                  onPress={() => {
+                    if (deleteMode) {
+                      const newList = diceOptions.filter((_, prevIndex) => {
+                        return prevIndex !== index
+                      })
+                      setData(newList).then(() => {
+                        setDiceOptions(newList)
+                      })
+                      return
+                    }
+                    handleRoll(diceOption)
+                  }}
+                  key={index}
+                  style={{
+                    ...styles.btn,
+                    backgroundColor: deleteMode ? "#bf0202" : "black",
+                  }}
+                >
+                  <Text style={{ color: "white" }}>{diceOption.name}</Text>
+                </Pressable>
+              )
+            })}
+          </ScrollView>
+        </SafeAreaView>
       </ImageBackground>
     </View>
   )
