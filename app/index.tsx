@@ -14,22 +14,47 @@ import { ThemedText } from "@/components/ThemedText"
 
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
-interface DiceOption {
+export interface DiceOption {
   name: string
-  dices: number[]
+  dices: Dice[]
+}
+
+export interface Dice {
+  num: number
+  side: number
+}
+
+interface RollResult {
+  diceOption: DiceOption
+  result: RollResultPerDice[]
+}
+
+interface RollResultPerDice {
+  side: number
+  result: number
 }
 
 const baseDiceOptions: DiceOption[] = [
-  { name: "1d6", dices: [6] },
-  { name: "1d20", dices: [20] },
-  { name: "2d6", dices: [6, 6] },
+  { name: "1d6", dices: [{ num: 1, side: 6 }] },
+  { name: "1d20", dices: [{ num: 1, side: 20 }] },
+  { name: "2d6", dices: [{ num: 2, side: 6 }] },
 ]
 
-const rollDice = (dices: number[]): number[] => {
-  return dices.map((diceValue) => Math.floor(Math.random() * diceValue) + 1)
+const rollDice = (dices: Dice[]): RollResultPerDice[] => {
+  let diceNumbers: number[] = []
+  for (const dice of dices) {
+    diceNumbers = [
+      ...diceNumbers,
+      ...Array.from({ length: dice.num }, () => dice.side),
+    ]
+  }
+  return diceNumbers.map((diceValue) => ({
+    result: Math.floor(Math.random() * diceValue) + 1,
+    side: diceValue,
+  }))
 }
-const sum = (values: number[]): number => {
-  return values.reduce((prev, curr) => prev + curr, 0)
+const rollResultSum = (results: RollResultPerDice[]): number => {
+  return results.reduce((prev, curr) => prev + curr.result, 0)
 }
 
 const getData = async (): Promise<DiceOption[]> => {
@@ -66,23 +91,20 @@ const styles = StyleSheet.create({
 })
 
 export default function Index() {
-  const [result, setResult] = useState<string>("Roll a dice")
+  const [rolledDiceResult, setRolledDiceResult] = useState<RollResult>()
   const [diceOptions, setDiceOptions] = useState<DiceOption[]>([])
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
 
-  const handleRoll = (dices: number[]) => {
-    const result = rollDice(dices)
-    let display: string = result.join("+")
-    if (dices.length > 1) {
-      const resultSum = sum(result)
-      display = display + " = " + resultSum.toString()
-    }
-    setResult(display)
+  const handleRoll = (diceOption: DiceOption) => {
+    const result = rollDice(diceOption.dices)
+    setRolledDiceResult({
+      result: result,
+      diceOption,
+    })
   }
 
   useFocusEffect(
     useCallback(() => {
-      console.log("test1")
       getData().then((options) => {
         setDiceOptions(options)
       })
@@ -112,15 +134,50 @@ export default function Index() {
           <View
             style={{
               height: 100,
-              justifyContent: "center",
-              alignItems: "center",
               width: Dimensions.get("window").width - 50,
               backgroundColor: "white",
               marginBottom: 50,
               marginTop: 50,
+              padding: 10,
             }}
           >
-            <ThemedText type="subtitle">{result}</ThemedText>
+            {rolledDiceResult && (
+              <>
+                <View
+                  style={{
+                    width: Dimensions.get("window").width - 50,
+                    flexDirection: "row",
+                  }}
+                >
+                  <ThemedText type="defaultSemiBold">
+                    {rolledDiceResult.diceOption.name + ": "}
+                  </ThemedText>
+                  <ThemedText type="default">
+                    {rolledDiceResult.result
+                      .map((rollResultPerDice) => {
+                        return (
+                          rollResultPerDice.result +
+                          "(" +
+                          rollResultPerDice.side +
+                          ")"
+                        )
+                      })
+                      .join(" + ")}
+                  </ThemedText>
+                </View>
+                <View
+                  style={{
+                    width: Dimensions.get("window").width - 50,
+                    alignItems: "center",
+                  }}
+                >
+                  <ThemedText type="subtitle">
+                    {rolledDiceResult.result !== undefined &&
+                      rollResultSum(rolledDiceResult.result)}
+                  </ThemedText>
+                </View>
+              </>
+            )}
           </View>
           <View
             style={{
@@ -182,7 +239,7 @@ export default function Index() {
                     })
                     return
                   }
-                  handleRoll(diceOption.dices)
+                  handleRoll(diceOption)
                 }}
                 key={index}
                 style={{

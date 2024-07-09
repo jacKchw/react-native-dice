@@ -1,4 +1,6 @@
 import { useRef, useState } from "react"
+import { AntDesign } from "@expo/vector-icons"
+import { DiceOption, Dice } from ".."
 import { Link, router } from "expo-router"
 import {
   Button,
@@ -22,11 +24,19 @@ const styles = StyleSheet.create({
     paddingRight: 50,
     padding: 10,
   },
+  iconBtn: {
+    backgroundColor: "black",
+    width: 40,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 40,
+  },
 })
 
-interface DiceOption {
-  name: string
-  dices: number[]
+interface DiceInput {
+  num?: number
+  side?: number
 }
 
 const addData = async (diceOption: DiceOption) => {
@@ -41,11 +51,16 @@ const addData = async (diceOption: DiceOption) => {
 
 export default function Index() {
   const [name, setName] = useState<string>()
-  const [dice, setDice] = useState<number>()
+  const [diceInputs, setDiceInputs] = useState<DiceInput[]>([
+    { num: undefined, side: undefined },
+  ])
 
   const handleAdd = () => {
-    if (name == undefined || dice == undefined) return
-    addData({ name, dices: [dice] }).then(() => {
+    if (name == undefined || diceInputs.length == 0) return
+    const diceInputResults: Dice[] = diceInputs.map((diceInput) => {
+      return { num: diceInput.num || 1, side: diceInput.side || 6 }
+    })
+    addData({ name, dices: diceInputResults }).then(() => {
       router.back()
     })
   }
@@ -72,11 +87,12 @@ export default function Index() {
         >
           <TextInput
             style={{
-              marginTop: 100,
+              height: 50,
+              marginTop: 50,
               marginBottom: 5,
-              padding: 10,
-              paddingRight: 50,
-              paddingLeft: 50,
+              paddingRight: 20,
+              paddingLeft: 20,
+              alignItems: "center",
               backgroundColor: "white",
               width: Dimensions.get("window").width - 50,
             }}
@@ -84,23 +100,110 @@ export default function Index() {
             placeholder="Name"
           ></TextInput>
 
-          <TextInput
+          <View
             style={{
-              marginTop: 100,
-              marginBottom: 5,
-              padding: 10,
-              paddingRight: 50,
-              paddingLeft: 50,
-              backgroundColor: "white",
+              display: "flex",
               width: Dimensions.get("window").width - 50,
+              justifyContent: "flex-end",
+              alignItems: "flex-end",
+              gap: 5,
+              flexDirection: "row",
+              marginBottom: 5,
             }}
-            placeholder="Dice Number"
-            keyboardType="numeric"
-            onChangeText={(text) => {
-              const result: number = parseInt(text, 10)
-              if (!isNaN(result)) setDice(result)
-            }}
-          ></TextInput>
+          >
+            <Pressable
+              style={styles.iconBtn}
+              onPress={() => {
+                setDiceInputs((prev) => {
+                  return [...prev, { num: undefined, side: undefined }]
+                })
+              }}
+            >
+              <AntDesign name="plus" size={24} color="white" />
+            </Pressable>
+          </View>
+
+          {diceInputs.map((diceSelection, index) => {
+            return (
+              <View
+                style={{
+                  width: Dimensions.get("window").width - 50,
+                  alignItems: "center",
+                  flexDirection: "row",
+                  marginBottom: 5,
+                  gap: 10,
+                }}
+                key={index}
+              >
+                <TextInput
+                  style={{
+                    height: 50,
+                    backgroundColor: "white",
+                    flex: 1,
+                    paddingLeft: 20,
+                  }}
+                  value={diceSelection.num?.toString()}
+                  placeholder="Num. of Dice (1)"
+                  keyboardType="numeric"
+                  onChangeText={(inputText) => {
+                    const inputNum: number = parseInt(inputText, 10)
+                    if (isNaN(inputNum) && inputText !== "") return
+                    let result: number | undefined
+                    if (!isNaN(inputNum)) result = inputNum
+
+                    setDiceInputs((prev) => {
+                      return prev.map((selection, prevIndex) => {
+                        if (prevIndex === index) {
+                          return { ...selection, num: result }
+                        } else {
+                          return selection
+                        }
+                      })
+                    })
+                  }}
+                ></TextInput>
+
+                <TextInput
+                  style={{
+                    height: 50,
+                    backgroundColor: "white",
+                    flex: 1,
+                    paddingLeft: 20,
+                  }}
+                  value={diceSelection.side?.toString()}
+                  placeholder="Side of Dice (6)"
+                  keyboardType="numeric"
+                  onChangeText={(inputText) => {
+                    const inputNum: number = parseInt(inputText, 10)
+                    if (isNaN(inputNum) && inputText !== "") return
+                    let result: number | undefined
+                    if (!isNaN(inputNum)) result = inputNum
+
+                    setDiceInputs((prev) => {
+                      return prev.map((selection, prevIndex) => {
+                        if (prevIndex === index) {
+                          return { ...selection, side: result }
+                        } else {
+                          return selection
+                        }
+                      })
+                    })
+                  }}
+                ></TextInput>
+                <Pressable
+                  style={styles.iconBtn}
+                  onPress={() => {
+                    const newList = diceInputs.filter((_, prevIndex) => {
+                      return prevIndex !== index
+                    })
+                    setDiceInputs(newList)
+                  }}
+                >
+                  <AntDesign name="delete" size={24} color="white" />
+                </Pressable>
+              </View>
+            )
+          })}
 
           <Pressable onPress={handleAdd} style={styles.btn}>
             <Text style={{ color: "white" }}>confirm</Text>
