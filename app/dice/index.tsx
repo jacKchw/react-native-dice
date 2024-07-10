@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
 import { AntDesign } from "@expo/vector-icons"
+import { Entypo } from "@expo/vector-icons"
 import {
   ScrollView,
   SafeAreaView,
@@ -27,12 +28,12 @@ export interface Dice {
   side: number
 }
 
-interface RollResult {
+export interface RollResult {
   diceOption: DiceOption
   result: RollResultPerDice[]
 }
 
-interface RollResultPerDice {
+export interface RollResultPerDice {
   side: number
   result: number
 }
@@ -74,6 +75,16 @@ const setData = async (diceOptions: DiceOption[]) => {
   return AsyncStorage.setItem("diceOptions", JSON.stringify(diceOptions))
 }
 
+const saveLog = async (rollResult: RollResult) => {
+  let logs: RollResult[] = []
+  const logText = await AsyncStorage.getItem("diceLogs")
+  if (logText !== null) {
+    logs = JSON.parse(logText)
+  }
+  logs.push(rollResult)
+  return AsyncStorage.setItem("diceLogs", JSON.stringify(logs))
+}
+
 const styles = StyleSheet.create({
   btn: {
     height: 50,
@@ -101,11 +112,13 @@ export default function Index() {
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
 
   const handleRoll = (diceOption: DiceOption) => {
-    const result = rollDice(diceOption.dices)
-    setRolledDiceResult({
-      result: result,
+    const resultPerDice = rollDice(diceOption.dices)
+    const result = {
+      result: resultPerDice,
       diceOption,
-    })
+    }
+    setRolledDiceResult(result)
+    saveLog(result)
   }
 
   useFocusEffect(
@@ -142,6 +155,7 @@ export default function Index() {
             style={{
               height: 100,
               width: Dimensions.get("window").width - 50,
+              overflow: "hidden",
               backgroundColor:
                 colorScheme === "dark"
                   ? Colors.dark.background
@@ -214,6 +228,27 @@ export default function Index() {
               marginBottom: 5,
             }}
           >
+            <Link href="dice/log">
+              <View
+                style={{
+                  ...styles.iconBtn,
+                  backgroundColor:
+                    colorScheme === "dark"
+                      ? Colors.dark.background
+                      : Colors.light.background,
+                }}
+              >
+                <Entypo
+                  name="text-document"
+                  size={24}
+                  color={
+                    colorScheme === "dark"
+                      ? Colors.dark.text
+                      : Colors.light.text
+                  }
+                />
+              </View>
+            </Link>
             {deleteMode ? (
               <Pressable
                 onPress={() => {
