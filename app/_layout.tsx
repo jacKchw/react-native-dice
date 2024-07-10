@@ -1,10 +1,46 @@
-import { Stack } from "expo-router"
+import { Tabs } from "expo-router"
+import React from "react"
+
+import { Colors } from "@/constants/Colors"
+import { useColorScheme } from "@/hooks/useColorScheme"
+import { MaterialCommunityIcons } from "@expo/vector-icons"
+import { AntDesign } from "@expo/vector-icons"
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme()
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ title: "Roll a dice" }} />
-      <Stack.Screen name="add/index" options={{ title: "Add new option" }} />
-    </Stack>
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarActiveBackgroundColor: Colors[colorScheme ?? "light"].background,
+        tabBarInactiveBackgroundColor:
+          Colors[colorScheme ?? "light"].background,
+        headerShown: false,
+      }}
+    >
+      <Tabs.Screen
+        name="dice"
+        options={{
+          title: "Dice",
+          tabBarIcon: ({ color, focused }) => (
+            <MaterialCommunityIcons
+              size={28}
+              style={[{ marginBottom: -3 }]}
+              name={focused ? "dice-3" : "dice-3-outline"}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="omikuji"
+        options={{
+          tabBarIcon: ({ color, focused }) => (
+            <AntDesign name="question" size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen name="index" options={{ href: null }} />
+    </Tabs>
   )
 }

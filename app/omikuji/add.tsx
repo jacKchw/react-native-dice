@@ -2,8 +2,8 @@ import { useState } from "react"
 import { Colors } from "@/constants/Colors"
 import { Ionicons } from "@expo/vector-icons"
 import { AntDesign } from "@expo/vector-icons"
-import { DiceOption, Dice } from ".."
-import { Link, router } from "expo-router"
+import { DiceOption, Dice } from "../dice/index"
+import { router } from "expo-router"
 import {
   Dimensions,
   ImageBackground,
@@ -122,7 +122,7 @@ export default function Index() {
               width: Dimensions.get("window").width - 50,
             }}
             onChangeText={setName}
-            placeholder="Name"
+            placeholder="Omikuji Name"
           ></TextInput>
 
           <View
