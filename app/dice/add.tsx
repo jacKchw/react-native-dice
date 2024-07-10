@@ -1,9 +1,8 @@
 import { useState } from "react"
 import { Colors } from "@/constants/Colors"
-import { Ionicons } from "@expo/vector-icons"
 import { AntDesign } from "@expo/vector-icons"
 import { DiceOption, Dice } from "."
-import { Link, router } from "expo-router"
+import { router } from "expo-router"
 import {
   Dimensions,
   ImageBackground,
@@ -16,6 +15,7 @@ import {
   useColorScheme,
 } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { BackBtn } from "@/components/BackBtn"
 
 const styles = StyleSheet.create({
   btn: {
@@ -88,28 +88,7 @@ export default function Index() {
             paddingTop: StatusBar.currentHeight,
           }}
         >
-          {/* back button */}
-          <View
-            style={{
-              width: Dimensions.get("window").width,
-              paddingLeft: 25,
-              paddingRight: 25,
-            }}
-          >
-            <Pressable
-              style={{
-                flexDirection: "row",
-                gap: 10,
-                alignSelf: "flex-start",
-              }}
-              onPress={() => {
-                router.back()
-              }}
-            >
-              <Ionicons name="arrow-back" size={24} color="white" />
-              <Text style={{ color: "white", fontSize: 20 }}>Back</Text>
-            </Pressable>
-          </View>
+          <BackBtn />
           <TextInput
             style={{
               height: 50,

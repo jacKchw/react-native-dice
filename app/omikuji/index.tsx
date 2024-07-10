@@ -116,15 +116,13 @@ export default function Index() {
           {/* result display */}
           <View
             style={{
-              height: 100,
+              minHeight: 100,
               width: Dimensions.get("window").width - 50,
-              backgroundColor:
-                colorScheme === "dark"
-                  ? Colors.dark.background
-                  : Colors.light.background,
+              backgroundColor: Colors[colorScheme].background,
               marginTop: 50,
               marginBottom: 10,
               padding: 10,
+              overflow: "hidden",
             }}
           >
             {rolledLottoResult && (
@@ -133,6 +131,7 @@ export default function Index() {
                   style={{
                     width: Dimensions.get("window").width - 50,
                     flexDirection: "row",
+                    flexWrap: "wrap",
                   }}
                 >
                   <ThemedText type="defaultSemiBold">
@@ -187,10 +186,7 @@ export default function Index() {
                   setDeleteMode(false)
                 }}
                 style={{
-                  backgroundColor:
-                    colorScheme === "dark"
-                      ? Colors.dark.background
-                      : Colors.light.background,
+                  backgroundColor: Colors[colorScheme].background,
                   height: 40,
                   justifyContent: "center",
                   alignItems: "center",
@@ -201,10 +197,7 @@ export default function Index() {
               >
                 <Text
                   style={{
-                    color:
-                      colorScheme === "dark"
-                        ? Colors.dark.text
-                        : Colors.light.text,
+                    color: Colors[colorScheme].text,
                   }}
                 >
                   OK
@@ -216,20 +209,13 @@ export default function Index() {
                   <View
                     style={{
                       ...styles.iconBtn,
-                      backgroundColor:
-                        colorScheme === "dark"
-                          ? Colors.dark.background
-                          : Colors.light.background,
+                      backgroundColor: Colors[colorScheme].background,
                     }}
                   >
                     <AntDesign
                       name="plus"
                       size={24}
-                      color={
-                        colorScheme === "dark"
-                          ? Colors.dark.text
-                          : Colors.light.text
-                      }
+                      color={Colors[colorScheme].text}
                     />
                   </View>
                 </Link>
@@ -239,20 +225,13 @@ export default function Index() {
                   }}
                   style={{
                     ...styles.iconBtn,
-                    backgroundColor:
-                      colorScheme === "dark"
-                        ? Colors.dark.background
-                        : Colors.light.background,
+                    backgroundColor: Colors[colorScheme].background,
                   }}
                 >
                   <AntDesign
                     name="delete"
                     size={24}
-                    color={
-                      colorScheme === "dark"
-                        ? Colors.dark.text
-                        : Colors.light.text
-                    }
+                    color={Colors[colorScheme].text}
                   />
                 </Pressable>
               </>
