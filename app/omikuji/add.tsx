@@ -2,7 +2,6 @@ import { useState } from "react"
 import { Colors } from "@/constants/Colors"
 import { Ionicons } from "@expo/vector-icons"
 import { AntDesign } from "@expo/vector-icons"
-import { DiceOption, Dice } from "../dice/index"
 import { router } from "expo-router"
 import {
   Dimensions,
@@ -16,6 +15,7 @@ import {
   useColorScheme,
 } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
+import { LottoOption } from "."
 
 const styles = StyleSheet.create({
   btn: {
@@ -35,34 +35,25 @@ const styles = StyleSheet.create({
   },
 })
 
-interface DiceInput {
-  num?: number
-  side?: number
-}
-
-const addData = async (diceOption: DiceOption) => {
-  let diceOptionsInput: DiceOption[] = []
-  const diceOptionString = await AsyncStorage.getItem("diceOptions")
-  if (diceOptionString !== null) {
-    diceOptionsInput = JSON.parse(diceOptionString)
+const addData = async (lottoOption: LottoOption) => {
+  let lottoOptionsInput: LottoOption[] = []
+  const lottoOptionString = await AsyncStorage.getItem("lottoOptions")
+  if (lottoOptionString !== null) {
+    lottoOptionsInput = JSON.parse(lottoOptionString)
   }
-  diceOptionsInput.push(diceOption)
-  await AsyncStorage.setItem("diceOptions", JSON.stringify(diceOptionsInput))
+  lottoOptionsInput.push(lottoOption)
+  await AsyncStorage.setItem("lottoOptions", JSON.stringify(lottoOptionsInput))
 }
 
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
   const [name, setName] = useState<string>()
-  const [diceInputs, setDiceInputs] = useState<DiceInput[]>([
-    { num: undefined, side: undefined },
-  ])
+  const [diceInputs, setDiceInputs] = useState<string[]>([""])
 
   const handleAdd = () => {
+    const filteredInput = diceInputs.filter((input) => input !== "")
     if (name == undefined || diceInputs.length == 0) return
-    const diceInputResults: Dice[] = diceInputs.map((diceInput) => {
-      return { num: diceInput.num || 1, side: diceInput.side || 6 }
-    })
-    addData({ name, dices: diceInputResults }).then(() => {
+    addData({ name, options: filteredInput }).then(() => {
       router.back()
     })
   }
@@ -122,7 +113,7 @@ export default function Index() {
               width: Dimensions.get("window").width - 50,
             }}
             onChangeText={setName}
-            placeholder="Omikuji Name"
+            placeholder="Name"
           ></TextInput>
 
           <View
@@ -147,7 +138,7 @@ export default function Index() {
               }}
               onPress={() => {
                 setDiceInputs((prev) => {
-                  return [...prev, { num: undefined, side: undefined }]
+                  return [...prev, ""]
                 })
               }}
             >
@@ -161,7 +152,7 @@ export default function Index() {
             </Pressable>
           </View>
 
-          {diceInputs.map((diceSelection, index) => {
+          {diceInputs.map((diceInput, index) => {
             return (
               <View
                 style={{
@@ -180,47 +171,12 @@ export default function Index() {
                     flex: 1,
                     paddingLeft: 20,
                   }}
-                  value={diceSelection.num?.toString()}
-                  placeholder="Num. of Dice (1)"
-                  keyboardType="numeric"
+                  placeholder="Option"
                   onChangeText={(inputText) => {
-                    const inputNum: number = parseInt(inputText, 10)
-                    if (isNaN(inputNum) && inputText !== "") return
-                    let result: number | undefined
-                    if (!isNaN(inputNum)) result = inputNum
-
                     setDiceInputs((prev) => {
                       return prev.map((selection, prevIndex) => {
                         if (prevIndex === index) {
-                          return { ...selection, num: result }
-                        } else {
-                          return selection
-                        }
-                      })
-                    })
-                  }}
-                ></TextInput>
-
-                <TextInput
-                  style={{
-                    height: 50,
-                    backgroundColor: "white",
-                    flex: 1,
-                    paddingLeft: 20,
-                  }}
-                  value={diceSelection.side?.toString()}
-                  placeholder="Side of Dice (6)"
-                  keyboardType="numeric"
-                  onChangeText={(inputText) => {
-                    const inputNum: number = parseInt(inputText, 10)
-                    if (isNaN(inputNum) && inputText !== "") return
-                    let result: number | undefined
-                    if (!isNaN(inputNum)) result = inputNum
-
-                    setDiceInputs((prev) => {
-                      return prev.map((selection, prevIndex) => {
-                        if (prevIndex === index) {
-                          return { ...selection, side: result }
+                          return inputText
                         } else {
                           return selection
                         }
