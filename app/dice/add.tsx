@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Colors } from "@/constants/Colors"
 import { AntDesign } from "@expo/vector-icons"
-import { DiceOption, Dice } from "."
+import { DiceOption, Dice } from "@/utils/interface"
 import { router } from "expo-router"
 import {
   Dimensions,
@@ -13,6 +13,7 @@ import {
   StyleSheet,
   StatusBar,
   useColorScheme,
+  Switch,
 } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { BackBtn } from "@/components/BackBtn"
@@ -53,6 +54,9 @@ const addData = async (diceOption: DiceOption) => {
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
   const [name, setName] = useState<string>()
+  const [isEnabled, setIsEnabled] = useState(false)
+  const [passScore, setPassScore] = useState<number>()
+
   const [diceInputs, setDiceInputs] = useState<DiceInput[]>([
     { num: undefined, side: undefined },
   ])
@@ -102,6 +106,38 @@ export default function Index() {
             }}
             onChangeText={setName}
             placeholder="Name"
+          ></TextInput>
+
+          <Switch
+            trackColor={{ false: "#767577", true: "#81b0ff" }}
+            thumbColor={isEnabled ? "#f5dd4b" : "#f4f3f4"}
+            ios_backgroundColor="#3e3e3e"
+            onValueChange={() =>
+              setIsEnabled((previousState) => !previousState)
+            }
+            value={isEnabled}
+          />
+          <TextInput
+            style={{
+              height: 50,
+              marginTop: 20,
+              marginBottom: 5,
+              paddingRight: 20,
+              paddingLeft: 20,
+              alignItems: "center",
+              backgroundColor: "white",
+              width: Dimensions.get("window").width - 50,
+            }}
+            keyboardType="numeric"
+            onChangeText={(inputText) => {
+              const inputNum: number = parseInt(inputText, 10)
+              if (isNaN(inputNum) && inputText !== "") return
+              let result: number | undefined
+              if (!isNaN(inputNum)) result = inputNum
+
+              setPassScore(result)
+            }}
+            placeholder="Pass Score"
           ></TextInput>
 
           <View

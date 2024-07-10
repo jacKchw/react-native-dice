@@ -14,7 +14,7 @@ import {
   useColorScheme,
 } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
-import { LottoOption } from "."
+import { LottoOption } from "@/utils/interface"
 import { BackBtn } from "@/components/BackBtn"
 
 const styles = StyleSheet.create({

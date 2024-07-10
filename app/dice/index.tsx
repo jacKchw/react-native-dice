@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react"
 import { AntDesign } from "@expo/vector-icons"
-import { Entypo } from "@expo/vector-icons"
 import {
   ScrollView,
   SafeAreaView,
@@ -17,26 +16,13 @@ import { Link, useFocusEffect } from "expo-router"
 import { ThemedText } from "@/components/ThemedText"
 
 import AsyncStorage from "@react-native-async-storage/async-storage"
-
-export interface DiceOption {
-  name: string
-  dices: Dice[]
-}
-
-export interface Dice {
-  num: number
-  side: number
-}
-
-export interface RollResult {
-  diceOption: DiceOption
-  result: RollResultPerDice[]
-}
-
-export interface RollResultPerDice {
-  side: number
-  result: number
-}
+import { saveLog } from "@/utils/logs"
+import {
+  DiceOption,
+  Dice,
+  RollResultPerDice,
+  DiceRollResult,
+} from "@/utils/interface"
 
 const baseDiceOptions: DiceOption[] = [
   { name: "1d6", dices: [{ num: 1, side: 6 }] },
@@ -75,16 +61,6 @@ const setData = async (diceOptions: DiceOption[]) => {
   return AsyncStorage.setItem("diceOptions", JSON.stringify(diceOptions))
 }
 
-const saveLog = async (rollResult: RollResult) => {
-  let logs: RollResult[] = []
-  const logText = await AsyncStorage.getItem("diceLogs")
-  if (logText !== null) {
-    logs = JSON.parse(logText)
-  }
-  logs.push(rollResult)
-  return AsyncStorage.setItem("diceLogs", JSON.stringify(logs))
-}
-
 const styles = StyleSheet.create({
   btn: {
     height: 50,
@@ -107,15 +83,17 @@ const styles = StyleSheet.create({
 
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
-  const [rolledDiceResult, setRolledDiceResult] = useState<RollResult>()
+  const [rolledDiceResult, setRolledDiceResult] = useState<DiceRollResult>()
   const [diceOptions, setDiceOptions] = useState<DiceOption[]>([])
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
 
   const handleRoll = (diceOption: DiceOption) => {
     const resultPerDice = rollDice(diceOption.dices)
-    const result = {
+    const result: DiceRollResult = {
+      type: "dice",
+      timestamp: Date.now(),
       result: resultPerDice,
-      diceOption,
+      option: diceOption,
     }
     setRolledDiceResult(result)
     saveLog(result)
@@ -172,7 +150,7 @@ export default function Index() {
                   }}
                 >
                   <ThemedText type="defaultSemiBold">
-                    {rolledDiceResult.diceOption.name + ": "}
+                    {rolledDiceResult.option.name + ": "}
                   </ThemedText>
                   <ThemedText type="default">
                     {rolledDiceResult.result
@@ -226,24 +204,6 @@ export default function Index() {
               marginBottom: 5,
             }}
           >
-            <Link href="dice/log">
-              <View
-                style={{
-                  ...styles.iconBtn,
-                  backgroundColor: Colors[colorScheme].background,
-                }}
-              >
-                <Entypo
-                  name="text-document"
-                  size={24}
-                  color={
-                    colorScheme === "dark"
-                      ? Colors.dark.text
-                      : Colors.light.text
-                  }
-                />
-              </View>
-            </Link>
             {deleteMode ? (
               <Pressable
                 onPress={() => {

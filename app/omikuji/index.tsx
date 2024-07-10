@@ -16,16 +16,8 @@ import { Link, useFocusEffect } from "expo-router"
 import { ThemedText } from "@/components/ThemedText"
 
 import AsyncStorage from "@react-native-async-storage/async-storage"
-
-export interface LottoOption {
-  name: string
-  options: string[]
-}
-
-interface RollResult {
-  lottoOption: LottoOption
-  result: string
-}
+import { saveLog } from "@/utils/logs"
+import { LottoOption, LottoRollResult } from "@/utils/interface"
 
 const baseLottoOptions: LottoOption[] = [
   { name: "おみくじ", options: ["大凶", "凶", "小吉"] },
@@ -72,16 +64,20 @@ const styles = StyleSheet.create({
 
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
-  const [rolledLottoResult, setRolledLottoResult] = useState<RollResult>()
+  const [rolledLottoResult, setRolledLottoResult] = useState<LottoRollResult>()
   const [lottoOptions, setLottoOptions] = useState<LottoOption[]>([])
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
 
   const handleRoll = (lottoOption: LottoOption) => {
     const result = rollLotto(lottoOption.options)
-    setRolledLottoResult({
+    const rolledLottoResult: LottoRollResult = {
+      type: "lotto",
+      timestamp: Date.now(),
       result: result,
-      lottoOption,
-    })
+      option: lottoOption,
+    }
+    setRolledLottoResult(rolledLottoResult)
+    saveLog(rolledLottoResult)
   }
 
   useFocusEffect(
@@ -135,10 +131,10 @@ export default function Index() {
                   }}
                 >
                   <ThemedText type="defaultSemiBold">
-                    {rolledLottoResult.lottoOption.name + ": "}
+                    {rolledLottoResult.option.name + ": "}
                   </ThemedText>
                   <ThemedText type="default">
-                    {rolledLottoResult.lottoOption.options.join(" / ")}
+                    {rolledLottoResult.option.options.join(" / ")}
                   </ThemedText>
                 </View>
                 <View

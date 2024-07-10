@@ -5,6 +5,7 @@ import { Colors } from "@/constants/Colors"
 import { useColorScheme } from "@/hooks/useColorScheme"
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { AntDesign } from "@expo/vector-icons"
+import { Entypo } from "@expo/vector-icons"
 
 export default function RootLayout() {
   const colorScheme = useColorScheme()
@@ -16,7 +17,9 @@ export default function RootLayout() {
         tabBarInactiveBackgroundColor:
           Colors[colorScheme ?? "light"].background,
         headerShown: false,
+        lazy: true,
       }}
+      initialRouteName="dice"
     >
       <Tabs.Screen
         name="dice"
@@ -37,6 +40,14 @@ export default function RootLayout() {
         options={{
           tabBarIcon: ({ color, focused }) => (
             <AntDesign name="question" size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="log"
+        options={{
+          tabBarIcon: ({ color, focused }) => (
+            <Entypo name="text-document" size={24} color={color} />
           ),
         }}
       />
