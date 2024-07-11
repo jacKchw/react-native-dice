@@ -23,6 +23,7 @@ import {
   RollResultPerDice,
   DiceRollResult,
 } from "@/utils/interface"
+import { sum } from "@/utils/sum"
 
 const baseDiceOptions: DiceOption[] = [
   { name: "1d6", dices: [{ num: 1, side: 6 }] },
@@ -42,9 +43,6 @@ const rollDice = (dices: Dice[]): RollResultPerDice[] => {
     result: Math.floor(Math.random() * diceValue) + 1,
     side: diceValue,
   }))
-}
-const rollResultSum = (results: RollResultPerDice[]): number => {
-  return results.reduce((prev, curr) => prev + curr.result, 0)
 }
 
 const getData = async (): Promise<DiceOption[]> => {
@@ -89,11 +87,18 @@ export default function Index() {
 
   const handleRoll = (diceOption: DiceOption) => {
     const resultPerDice = rollDice(diceOption.dices)
+    if (resultPerDice.length == 0) return
     const result: DiceRollResult = {
       type: "dice",
       timestamp: Date.now(),
-      result: resultPerDice,
       option: diceOption,
+      result: resultPerDice,
+      resultSum: sum(resultPerDice.map((value) => value.result)),
+    }
+    if (diceOption.passScore?.type === "gt") {
+      result.passFail = result.resultSum > diceOption.passScore.score
+    } else if (diceOption.passScore?.type === "lt") {
+      result.passFail = result.resultSum < diceOption.passScore.score
     }
     setRolledDiceResult(result)
     saveLog(result)
@@ -114,7 +119,7 @@ export default function Index() {
       }}
     >
       <ImageBackground
-        source={require("@/assets/images/wallpaper.jpg")}
+        source={require("@/assets/images/defaul-wallpaper/bg_morning.png")}
         resizeMode="cover"
         style={{
           flex: 1,
@@ -131,8 +136,8 @@ export default function Index() {
           {/* result display */}
           <View
             style={{
-              minHeight: 100,
               width: Dimensions.get("window").width - 50,
+              minHeight: 100,
               overflow: "hidden",
               backgroundColor: Colors[colorScheme].background,
               marginTop: 50,
@@ -162,7 +167,12 @@ export default function Index() {
                           ")"
                         )
                       })
-                      .join(" + ")}
+                      .join(" + ") +
+                      (rolledDiceResult.option.passScore?.type === "gt"
+                        ? " > " + rolledDiceResult.option.passScore?.score
+                        : rolledDiceResult.option.passScore?.type === "lt"
+                        ? " < " + rolledDiceResult.option.passScore.score
+                        : "")}
                   </ThemedText>
                 </View>
                 <View
@@ -171,10 +181,21 @@ export default function Index() {
                     alignItems: "center",
                   }}
                 >
-                  <ThemedText type="subtitle">
-                    {rolledDiceResult.result !== undefined &&
-                      rollResultSum(rolledDiceResult.result)}
-                  </ThemedText>
+                  <Text
+                    style={{
+                      fontWeight: "bold",
+                      fontSize: 30,
+                      color:
+                        rolledDiceResult.passFail === undefined
+                          ? Colors[colorScheme].text
+                          : rolledDiceResult.passFail
+                          ? "green"
+                          : "red",
+                    }}
+                  >
+                    {rolledDiceResult.resultSum !== undefined &&
+                      rolledDiceResult.resultSum}
+                  </Text>
                 </View>
               </>
             )}

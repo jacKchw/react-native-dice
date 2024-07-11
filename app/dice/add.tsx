@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Colors } from "@/constants/Colors"
 import { AntDesign } from "@expo/vector-icons"
-import { DiceOption, Dice } from "@/utils/interface"
+import { DiceOption, Dice, PassScoreType } from "@/utils/interface"
 import { router } from "expo-router"
 import {
   Dimensions,
@@ -17,6 +17,7 @@ import {
 } from "react-native"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { BackBtn } from "@/components/BackBtn"
+import RNPickerSelect from "react-native-picker-select"
 
 const styles = StyleSheet.create({
   btn: {
@@ -54,8 +55,9 @@ const addData = async (diceOption: DiceOption) => {
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
   const [name, setName] = useState<string>()
-  const [isEnabled, setIsEnabled] = useState(false)
+  const [isPassScoreEnabled, setIsPassScoreEnabled] = useState(false)
   const [passScore, setPassScore] = useState<number>()
+  const [passScoreType, setPassScoreType] = useState<PassScoreType>("lt")
 
   const [diceInputs, setDiceInputs] = useState<DiceInput[]>([
     { num: undefined, side: undefined },
@@ -66,7 +68,17 @@ export default function Index() {
     const diceInputResults: Dice[] = diceInputs.map((diceInput) => {
       return { num: diceInput.num || 1, side: diceInput.side || 6 }
     })
-    addData({ name, dices: diceInputResults }).then(() => {
+
+    const diceOption: DiceOption = { name, dices: diceInputResults }
+    if (
+      isPassScoreEnabled &&
+      passScore !== undefined &&
+      passScoreType !== undefined
+    ) {
+      diceOption.passScore = { score: passScore, type: passScoreType }
+    }
+
+    addData(diceOption).then(() => {
       router.back()
     })
   }
@@ -93,11 +105,20 @@ export default function Index() {
           }}
         >
           <BackBtn />
+          <View
+            style={{
+              backgroundColor: Colors[colorScheme].background,
+              opacity: 0.8,
+              position: "absolute",
+              width: Dimensions.get("window").width,
+              height: Dimensions.get("window").height,
+              top: 100,
+            }}
+          ></View>
           <TextInput
             style={{
               height: 50,
               marginTop: 20,
-              marginBottom: 5,
               paddingRight: 20,
               paddingLeft: 20,
               alignItems: "center",
@@ -108,38 +129,77 @@ export default function Index() {
             placeholder="Name"
           ></TextInput>
 
-          <Switch
-            trackColor={{ false: "#767577", true: "#81b0ff" }}
-            thumbColor={isEnabled ? "#f5dd4b" : "#f4f3f4"}
-            ios_backgroundColor="#3e3e3e"
-            onValueChange={() =>
-              setIsEnabled((previousState) => !previousState)
-            }
-            value={isEnabled}
-          />
-          <TextInput
+          <View
             style={{
-              height: 50,
-              marginTop: 20,
-              marginBottom: 5,
-              paddingRight: 20,
-              paddingLeft: 20,
-              alignItems: "center",
-              backgroundColor: "white",
               width: Dimensions.get("window").width - 50,
+              marginTop: 20,
+              marginBottom: 10,
+              flexDirection: "row",
+              alignItems: "center",
             }}
-            keyboardType="numeric"
-            onChangeText={(inputText) => {
-              const inputNum: number = parseInt(inputText, 10)
-              if (isNaN(inputNum) && inputText !== "") return
-              let result: number | undefined
-              if (!isNaN(inputNum)) result = inputNum
+          >
+            <Text
+              style={{
+                color: Colors[colorScheme].text,
+                fontSize: 20,
+              }}
+            >
+              Pass if
+            </Text>
+            <Switch
+              trackColor={{ false: "#919091", true: "#81b0ff" }}
+              onValueChange={() => setIsPassScoreEnabled((value) => !value)}
+              value={isPassScoreEnabled}
+            />
+          </View>
+          {isPassScoreEnabled && (
+            <View
+              style={{
+                flexDirection: "row",
+                height: 50,
+                alignItems: "center",
+                marginBottom: 10,
+              }}
+            >
+              <View
+                style={{
+                  backgroundColor: "white",
+                  width: 100,
+                  height: 50,
+                  alignItems: "center",
+                }}
+              >
+                <RNPickerSelect
+                  onValueChange={setPassScoreType}
+                  value={passScoreType}
+                  items={[
+                    { label: ">", value: "gt" },
+                    { label: "<", value: "lt" },
+                  ]}
+                />
+              </View>
+              <TextInput
+                style={{
+                  height: 50,
+                  paddingRight: 20,
+                  paddingLeft: 20,
+                  alignItems: "center",
+                  backgroundColor: "white",
+                  width: Dimensions.get("window").width - 150,
+                }}
+                keyboardType="numeric"
+                onChangeText={(inputText) => {
+                  const inputNum: number = parseInt(inputText, 10)
+                  if (isNaN(inputNum) && inputText !== "") return
+                  let result: number | undefined
+                  if (!isNaN(inputNum)) result = inputNum
 
-              setPassScore(result)
-            }}
-            placeholder="Pass Score"
-          ></TextInput>
-
+                  setPassScore(result)
+                }}
+                placeholder="Pass Score "
+              ></TextInput>
+            </View>
+          )}
           <View
             style={{
               display: "flex",

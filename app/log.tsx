@@ -17,7 +17,6 @@ import { useFocusEffect } from "expo-router"
 
 import { getLogs, resetLogs, RollResult } from "@/utils/logs"
 import { DiceRollResult, LottoRollResult } from "@/utils/interface"
-import { sum } from "@/utils/sum"
 
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
@@ -109,23 +108,29 @@ export default function Index() {
             {logs.map((record, index) => {
               let detail: string = ""
               let result: string = ""
+              let passFail
               if (record.type === "dice") {
                 record as DiceRollResult
-                detail =
-                  record.result
-                    .map((rollResultPerDice) => {
-                      return (
-                        rollResultPerDice.result +
-                        "(" +
-                        rollResultPerDice.side +
-                        ")"
-                      )
-                    })
-                    .join(" + ") + " => "
+                detail = record.result
+                  .map((rollResultPerDice) => {
+                    return (
+                      rollResultPerDice.result +
+                      "(" +
+                      rollResultPerDice.side +
+                      ")"
+                    )
+                  })
+                  .join(" + ")
 
-                result = sum(
-                  record.result.map((rollResult) => rollResult.result)
-                ).toString()
+                if (record.option.passScore?.type === "gt") {
+                  detail = detail + ">" + record.option.passScore.score
+                } else if (record.option.passScore?.type === "lt") {
+                  detail = detail + "<" + record.option.passScore.score
+                }
+                detail = detail + " => "
+                passFail = record.passFail
+
+                result = record.resultSum.toString()
               } else if (record.type === "lotto") {
                 record as LottoRollResult
                 detail = record.option.options.join(" / ") + " => "
@@ -147,7 +152,19 @@ export default function Index() {
                     {new Date(record.timestamp).toLocaleDateString()}
                   </Text>
                   <Text style={styles.text}>{detail}</Text>
-                  <Text style={styles.boldText}>{result}</Text>
+                  <Text
+                    style={{
+                      fontWeight: "bold",
+                      color:
+                        passFail === undefined
+                          ? Colors[colorScheme].text
+                          : passFail
+                          ? "green"
+                          : "red",
+                    }}
+                  >
+                    {result}
+                  </Text>
                 </View>
               )
             })}
