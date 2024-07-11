@@ -1,6 +1,13 @@
 export interface DiceOption {
   name: string
   dices: Dice[]
+  passScore?: PassScore
+}
+
+export type PassScoreType = "gt" | "lt"
+export interface PassScore {
+  type: PassScoreType
+  score: number
 }
 
 export interface Dice {
@@ -13,6 +20,8 @@ export interface DiceRollResult {
   timestamp: number
   option: DiceOption
   result: RollResultPerDice[]
+  resultSum: number
+  passFail?: boolean
 }
 
 export interface RollResultPerDice {
