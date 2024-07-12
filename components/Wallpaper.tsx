@@ -1,13 +1,11 @@
 import { useState, useEffect, useMemo } from "react"
-import { ImageBackground, Dimensions, StyleSheet, Image } from "react-native"
-const WINDOW_WIDTH = Dimensions.get("window").width
-const WINDOW_HEIGHT = Dimensions.get("window").height
+import { ImageBackground, Dimensions, StyleSheet } from "react-native"
 
 const styles = StyleSheet.create({
   wallpaper: {
     position: "absolute",
-    width: WINDOW_WIDTH,
-    height: WINDOW_HEIGHT,
+    width: Dimensions.get("window").width,
+    height: Dimensions.get("window").height,
   },
 })
 
@@ -40,7 +38,25 @@ const acts = [
   ],
 ]
 
-console.log("test")
+const Act = () => {
+  const actIndex = useMemo<any>(() => Math.floor(Math.random() * 3), [])
+  const [seq, setSeq] = useState<number>(0)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSeq((prev) => prev + 1)
+    }, 1000)
+    return () => {
+      clearInterval(interval)
+    }
+  }, [])
+  return (
+    <ImageBackground
+      source={acts[actIndex][seq % 2]}
+      resizeMode="cover"
+      style={styles.wallpaper}
+    />
+  )
+}
 
 export const Wallpaper = () => {
   const timePattern = useMemo(() => {
@@ -56,19 +72,6 @@ export const Wallpaper = () => {
     return pattern
   }, [])
 
-  const actIndex = useMemo<any>(() => Math.floor(Math.random() * 3), [])
-
-  const [seq, setSeq] = useState<number>(0)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSeq((prev) => prev + 1)
-      console.log("update interval")
-    }, 1000)
-    return () => {
-      clearInterval(interval)
-    }
-  }, [])
-
   return (
     <>
       <ImageBackground
@@ -81,11 +84,7 @@ export const Wallpaper = () => {
         resizeMode="cover"
         style={styles.wallpaper}
       />
-      <ImageBackground
-        source={acts[actIndex][seq % 2]}
-        resizeMode="cover"
-        style={styles.wallpaper}
-      />
+      <Act />
     </>
   )
 }
