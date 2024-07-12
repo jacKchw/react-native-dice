@@ -18,6 +18,7 @@ import { ThemedText } from "@/components/ThemedText"
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { saveLog } from "@/utils/logs"
 import { LottoOption, LottoRollResult } from "@/utils/interface"
+import { Wallpaper } from "@/components/Wallpaper"
 
 const baseLottoOptions: LottoOption[] = [
   { name: "おみくじ", options: ["大凶", "凶", "小吉"] },
@@ -94,193 +95,186 @@ export default function Index() {
         flex: 1,
       }}
     >
-      <ImageBackground
-        source={require("@/assets/images/wallpaper.jpg")}
-        resizeMode="cover"
+      <Wallpaper />
+      <SafeAreaView
         style={{
+          width: Dimensions.get("window").width,
+          height: Dimensions.get("window").height,
+          alignItems: "center",
           flex: 1,
         }}
       >
-        <SafeAreaView
+        {/* result display */}
+        <View
           style={{
-            width: Dimensions.get("window").width,
-            height: Dimensions.get("window").height,
-            alignItems: "center",
-            flex: 1,
+            minHeight: 100,
+            width: Dimensions.get("window").width - 50,
+            backgroundColor: Colors[colorScheme].background,
+            marginTop: 50,
+            marginBottom: 10,
+            padding: 10,
+            overflow: "hidden",
           }}
         >
-          {/* result display */}
-          <View
-            style={{
-              minHeight: 100,
-              width: Dimensions.get("window").width - 50,
-              backgroundColor: Colors[colorScheme].background,
-              marginTop: 50,
-              marginBottom: 10,
-              padding: 10,
-              overflow: "hidden",
-            }}
-          >
-            {rolledLottoResult && (
-              <>
-                <View
-                  style={{
-                    width: Dimensions.get("window").width - 50,
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <ThemedText type="defaultSemiBold">
-                    {rolledLottoResult.option.name + ": "}
-                  </ThemedText>
-                  <ThemedText type="default">
-                    {rolledLottoResult.option.options.join(" / ")}
-                  </ThemedText>
-                </View>
-                <View
-                  style={{
-                    width: Dimensions.get("window").width - 50,
-                    alignItems: "center",
-                  }}
-                >
-                  <ThemedText type="subtitle">
-                    {rolledLottoResult.result !== undefined &&
-                      rolledLottoResult.result}
-                  </ThemedText>
-                </View>
-              </>
-            )}
-            {!rolledLottoResult && (
+          {rolledLottoResult && (
+            <>
               <View
                 style={{
-                  alignItems: "center",
-                  justifyContent: "center",
-                  height: 80,
+                  width: Dimensions.get("window").width - 50,
+                  flexDirection: "row",
+                  flexWrap: "wrap",
                 }}
               >
-                <ThemedText type="subtitle">Omikuji</ThemedText>
+                <ThemedText type="defaultSemiBold">
+                  {rolledLottoResult.option.name + ": "}
+                </ThemedText>
+                <ThemedText type="default">
+                  {rolledLottoResult.option.options.join(" / ")}
+                </ThemedText>
               </View>
-            )}
-          </View>
-
-          {/* function button */}
-          <View
-            style={{
-              height: 40,
-              display: "flex",
-              width: Dimensions.get("window").width - 50,
-              justifyContent: "flex-end",
-              alignItems: "flex-end",
-              gap: 5,
-              flexDirection: "row",
-              marginBottom: 5,
-            }}
-          >
-            {deleteMode ? (
-              <Pressable
-                onPress={() => {
-                  setDeleteMode(false)
-                }}
+              <View
                 style={{
-                  backgroundColor: Colors[colorScheme].background,
-                  height: 40,
-                  justifyContent: "center",
+                  width: Dimensions.get("window").width - 50,
                   alignItems: "center",
-                  borderRadius: 40,
-                  paddingRight: 10,
-                  paddingLeft: 10,
                 }}
               >
-                <Text
-                  style={{
-                    color: Colors[colorScheme].text,
-                  }}
-                >
-                  OK
-                </Text>
-              </Pressable>
-            ) : (
-              <>
-                <Link href="omikuji/add">
-                  <View
-                    style={{
-                      ...styles.iconBtn,
-                      backgroundColor: Colors[colorScheme].background,
-                    }}
-                  >
-                    <AntDesign
-                      name="plus"
-                      size={24}
-                      color={Colors[colorScheme].text}
-                    />
-                  </View>
-                </Link>
-                <Pressable
-                  onPress={() => {
-                    setDeleteMode(true)
-                  }}
+                <ThemedText type="subtitle">
+                  {rolledLottoResult.result !== undefined &&
+                    rolledLottoResult.result}
+                </ThemedText>
+              </View>
+            </>
+          )}
+          {!rolledLottoResult && (
+            <View
+              style={{
+                alignItems: "center",
+                justifyContent: "center",
+                height: 80,
+              }}
+            >
+              <ThemedText type="subtitle">Omikuji</ThemedText>
+            </View>
+          )}
+        </View>
+
+        {/* function button */}
+        <View
+          style={{
+            height: 40,
+            display: "flex",
+            width: Dimensions.get("window").width - 50,
+            justifyContent: "flex-end",
+            alignItems: "flex-end",
+            gap: 5,
+            flexDirection: "row",
+            marginBottom: 5,
+          }}
+        >
+          {deleteMode ? (
+            <Pressable
+              onPress={() => {
+                setDeleteMode(false)
+              }}
+              style={{
+                backgroundColor: Colors[colorScheme].background,
+                height: 40,
+                justifyContent: "center",
+                alignItems: "center",
+                borderRadius: 40,
+                paddingRight: 10,
+                paddingLeft: 10,
+              }}
+            >
+              <Text
+                style={{
+                  color: Colors[colorScheme].text,
+                }}
+              >
+                OK
+              </Text>
+            </Pressable>
+          ) : (
+            <>
+              <Link href="omikuji/add">
+                <View
                   style={{
                     ...styles.iconBtn,
                     backgroundColor: Colors[colorScheme].background,
                   }}
                 >
                   <AntDesign
-                    name="delete"
+                    name="plus"
                     size={24}
                     color={Colors[colorScheme].text}
                   />
-                </Pressable>
-              </>
-            )}
-          </View>
+                </View>
+              </Link>
+              <Pressable
+                onPress={() => {
+                  setDeleteMode(true)
+                }}
+                style={{
+                  ...styles.iconBtn,
+                  backgroundColor: Colors[colorScheme].background,
+                }}
+              >
+                <AntDesign
+                  name="delete"
+                  size={24}
+                  color={Colors[colorScheme].text}
+                />
+              </Pressable>
+            </>
+          )}
+        </View>
 
-          {/* dice options list */}
-          <ScrollView
-            style={{
-              width: Dimensions.get("window").width,
-            }}
-          >
-            {lottoOptions.map((diceOption, index) => {
-              return (
-                <Pressable
-                  onPress={() => {
-                    if (deleteMode) {
-                      const newList = lottoOptions.filter((_, prevIndex) => {
-                        return prevIndex !== index
-                      })
-                      setData(newList).then(() => {
-                        setLottoOptions(newList)
-                      })
-                      return
-                    }
-                    handleRoll(diceOption)
-                  }}
-                  key={index}
+        {/* dice options list */}
+        <ScrollView
+          style={{
+            width: Dimensions.get("window").width,
+          }}
+        >
+          {lottoOptions.map((diceOption, index) => {
+            return (
+              <Pressable
+                onPress={() => {
+                  if (deleteMode) {
+                    const newList = lottoOptions.filter((_, prevIndex) => {
+                      return prevIndex !== index
+                    })
+                    setData(newList).then(() => {
+                      setLottoOptions(newList)
+                    })
+                    return
+                  }
+                  handleRoll(diceOption)
+                }}
+                key={index}
+                style={{
+                  ...styles.btn,
+                  backgroundColor: deleteMode
+                    ? "#bf0202"
+                    : colorScheme === "dark"
+                    ? Colors.dark.background
+                    : Colors.light.background,
+                }}
+              >
+                <Text
                   style={{
-                    ...styles.btn,
-                    backgroundColor: deleteMode
-                      ? "#bf0202"
-                      : colorScheme === "dark"
-                      ? Colors.dark.background
-                      : Colors.light.background,
+                    color:
+                      colorScheme === "dark" || deleteMode
+                        ? Colors.dark.text
+                        : Colors.light.text,
                   }}
                 >
-                  <Text
-                    style={{
-                      color:
-                        colorScheme === "dark" || deleteMode
-                          ? Colors.dark.text
-                          : Colors.light.text,
-                    }}
-                  >
-                    {diceOption.name}
-                  </Text>
-                </Pressable>
-              )
-            })}
-          </ScrollView>
-        </SafeAreaView>
-      </ImageBackground>
+                  {diceOption.name}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </ScrollView>
+      </SafeAreaView>
     </View>
   )
 }

@@ -18,6 +18,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { BackBtn } from "@/components/BackBtn"
 import RNPickerSelect from "react-native-picker-select"
+import { Wallpaper } from "@/components/Wallpaper"
 
 const styles = StyleSheet.create({
   btn: {
@@ -89,104 +90,168 @@ export default function Index() {
         flex: 1,
       }}
     >
-      <ImageBackground
-        source={require("@/assets/images/wallpaper.jpg")}
-        resizeMode="cover"
+      <Wallpaper />
+      <View
         style={{
-          flex: 1,
+          alignItems: "center",
+          width: Dimensions.get("window").width,
+          height: Dimensions.get("window").height,
+          paddingTop: StatusBar.currentHeight,
         }}
       >
+        <BackBtn />
         <View
           style={{
-            alignItems: "center",
+            backgroundColor: Colors[colorScheme].background,
+            opacity: 0.8,
+            position: "absolute",
             width: Dimensions.get("window").width,
             height: Dimensions.get("window").height,
-            paddingTop: StatusBar.currentHeight,
+            top: 100,
+          }}
+        ></View>
+        <TextInput
+          style={{
+            height: 50,
+            marginTop: 20,
+            paddingRight: 20,
+            paddingLeft: 20,
+            alignItems: "center",
+            backgroundColor: "white",
+            width: Dimensions.get("window").width - 50,
+          }}
+          onChangeText={setName}
+          placeholder="Name"
+        ></TextInput>
+
+        <View
+          style={{
+            width: Dimensions.get("window").width - 50,
+            marginTop: 20,
+            marginBottom: 10,
+            flexDirection: "row",
+            alignItems: "center",
           }}
         >
-          <BackBtn />
-          <View
+          <Text
             style={{
-              backgroundColor: Colors[colorScheme].background,
-              opacity: 0.8,
-              position: "absolute",
-              width: Dimensions.get("window").width,
-              height: Dimensions.get("window").height,
-              top: 100,
-            }}
-          ></View>
-          <TextInput
-            style={{
-              height: 50,
-              marginTop: 20,
-              paddingRight: 20,
-              paddingLeft: 20,
-              alignItems: "center",
-              backgroundColor: "white",
-              width: Dimensions.get("window").width - 50,
-            }}
-            onChangeText={setName}
-            placeholder="Name"
-          ></TextInput>
-
-          <View
-            style={{
-              width: Dimensions.get("window").width - 50,
-              marginTop: 20,
-              marginBottom: 10,
-              flexDirection: "row",
-              alignItems: "center",
+              color: Colors[colorScheme].text,
+              fontSize: 20,
             }}
           >
-            <Text
-              style={{
-                color: Colors[colorScheme].text,
-                fontSize: 20,
-              }}
-            >
-              Pass if
-            </Text>
-            <Switch
-              trackColor={{ false: "#919091", true: "#81b0ff" }}
-              onValueChange={() => setIsPassScoreEnabled((value) => !value)}
-              value={isPassScoreEnabled}
-            />
-          </View>
-          {isPassScoreEnabled && (
+            Pass if
+          </Text>
+          <Switch
+            trackColor={{ false: "#919091", true: "#81b0ff" }}
+            onValueChange={() => setIsPassScoreEnabled((value) => !value)}
+            value={isPassScoreEnabled}
+          />
+        </View>
+        {isPassScoreEnabled && (
+          <View
+            style={{
+              flexDirection: "row",
+              height: 50,
+              alignItems: "center",
+              marginBottom: 10,
+            }}
+          >
             <View
               style={{
-                flexDirection: "row",
+                backgroundColor: "white",
+                width: 100,
                 height: 50,
                 alignItems: "center",
-                marginBottom: 10,
               }}
             >
-              <View
-                style={{
-                  backgroundColor: "white",
-                  width: 100,
-                  height: 50,
-                  alignItems: "center",
-                }}
-              >
-                <RNPickerSelect
-                  onValueChange={setPassScoreType}
-                  value={passScoreType}
-                  items={[
-                    { label: ">", value: "gt" },
-                    { label: "<", value: "lt" },
-                  ]}
-                />
-              </View>
+              <RNPickerSelect
+                onValueChange={setPassScoreType}
+                value={passScoreType}
+                items={[
+                  { label: ">", value: "gt" },
+                  { label: "<", value: "lt" },
+                ]}
+              />
+            </View>
+            <TextInput
+              style={{
+                height: 50,
+                paddingRight: 20,
+                paddingLeft: 20,
+                alignItems: "center",
+                backgroundColor: "white",
+                width: Dimensions.get("window").width - 150,
+              }}
+              keyboardType="numeric"
+              onChangeText={(inputText) => {
+                const inputNum: number = parseInt(inputText, 10)
+                if (isNaN(inputNum) && inputText !== "") return
+                let result: number | undefined
+                if (!isNaN(inputNum)) result = inputNum
+
+                setPassScore(result)
+              }}
+              placeholder="Pass Score "
+            ></TextInput>
+          </View>
+        )}
+        <View
+          style={{
+            display: "flex",
+            width: Dimensions.get("window").width - 50,
+            justifyContent: "flex-end",
+            alignItems: "flex-end",
+            gap: 5,
+            flexDirection: "row",
+            marginBottom: 5,
+          }}
+        >
+          <Pressable
+            style={{
+              ...styles.iconBtn,
+
+              backgroundColor:
+                colorScheme === "dark"
+                  ? Colors.dark.background
+                  : Colors.light.background,
+            }}
+            onPress={() => {
+              setDiceInputs((prev) => {
+                return [...prev, { num: undefined, side: undefined }]
+              })
+            }}
+          >
+            <AntDesign
+              name="plus"
+              size={24}
+              color={
+                colorScheme === "dark" ? Colors.dark.text : Colors.light.text
+              }
+            />
+          </Pressable>
+        </View>
+
+        {diceInputs.map((diceSelection, index) => {
+          return (
+            <View
+              style={{
+                width: Dimensions.get("window").width - 50,
+                alignItems: "center",
+                flexDirection: "row",
+                marginBottom: 5,
+                gap: 10,
+              }}
+              key={index}
+            >
               <TextInput
                 style={{
                   height: 50,
-                  paddingRight: 20,
-                  paddingLeft: 20,
-                  alignItems: "center",
                   backgroundColor: "white",
-                  width: Dimensions.get("window").width - 150,
+                  flex: 1,
+                  paddingLeft: 20,
                 }}
+                value={diceSelection.num?.toString()}
+                placeholder="Num. of Dice (1)"
                 keyboardType="numeric"
                 onChangeText={(inputText) => {
                   const inputNum: number = parseInt(inputText, 10)
@@ -194,175 +259,102 @@ export default function Index() {
                   let result: number | undefined
                   if (!isNaN(inputNum)) result = inputNum
 
-                  setPassScore(result)
+                  setDiceInputs((prev) => {
+                    return prev.map((selection, prevIndex) => {
+                      if (prevIndex === index) {
+                        return { ...selection, num: result }
+                      } else {
+                        return selection
+                      }
+                    })
+                  })
                 }}
-                placeholder="Pass Score "
               ></TextInput>
-            </View>
-          )}
-          <View
-            style={{
-              display: "flex",
-              width: Dimensions.get("window").width - 50,
-              justifyContent: "flex-end",
-              alignItems: "flex-end",
-              gap: 5,
-              flexDirection: "row",
-              marginBottom: 5,
-            }}
-          >
-            <Pressable
-              style={{
-                ...styles.iconBtn,
 
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? Colors.dark.background
-                    : Colors.light.background,
-              }}
-              onPress={() => {
-                setDiceInputs((prev) => {
-                  return [...prev, { num: undefined, side: undefined }]
-                })
-              }}
-            >
-              <AntDesign
-                name="plus"
-                size={24}
-                color={
-                  colorScheme === "dark" ? Colors.dark.text : Colors.light.text
-                }
-              />
-            </Pressable>
-          </View>
-
-          {diceInputs.map((diceSelection, index) => {
-            return (
-              <View
+              <TextInput
                 style={{
-                  width: Dimensions.get("window").width - 50,
-                  alignItems: "center",
-                  flexDirection: "row",
-                  marginBottom: 5,
-                  gap: 10,
+                  height: 50,
+                  backgroundColor: "white",
+                  flex: 1,
+                  paddingLeft: 20,
                 }}
-                key={index}
-              >
-                <TextInput
-                  style={{
-                    height: 50,
-                    backgroundColor: "white",
-                    flex: 1,
-                    paddingLeft: 20,
-                  }}
-                  value={diceSelection.num?.toString()}
-                  placeholder="Num. of Dice (1)"
-                  keyboardType="numeric"
-                  onChangeText={(inputText) => {
-                    const inputNum: number = parseInt(inputText, 10)
-                    if (isNaN(inputNum) && inputText !== "") return
-                    let result: number | undefined
-                    if (!isNaN(inputNum)) result = inputNum
+                value={diceSelection.side?.toString()}
+                placeholder="Side of Dice (6)"
+                keyboardType="numeric"
+                onChangeText={(inputText) => {
+                  const inputNum: number = parseInt(inputText, 10)
+                  if (isNaN(inputNum) && inputText !== "") return
+                  let result: number | undefined
+                  if (!isNaN(inputNum)) result = inputNum
 
-                    setDiceInputs((prev) => {
-                      return prev.map((selection, prevIndex) => {
-                        if (prevIndex === index) {
-                          return { ...selection, num: result }
-                        } else {
-                          return selection
-                        }
-                      })
+                  setDiceInputs((prev) => {
+                    return prev.map((selection, prevIndex) => {
+                      if (prevIndex === index) {
+                        return { ...selection, side: result }
+                      } else {
+                        return selection
+                      }
                     })
-                  }}
-                ></TextInput>
-
-                <TextInput
-                  style={{
-                    height: 50,
-                    backgroundColor: "white",
-                    flex: 1,
-                    paddingLeft: 20,
-                  }}
-                  value={diceSelection.side?.toString()}
-                  placeholder="Side of Dice (6)"
-                  keyboardType="numeric"
-                  onChangeText={(inputText) => {
-                    const inputNum: number = parseInt(inputText, 10)
-                    if (isNaN(inputNum) && inputText !== "") return
-                    let result: number | undefined
-                    if (!isNaN(inputNum)) result = inputNum
-
-                    setDiceInputs((prev) => {
-                      return prev.map((selection, prevIndex) => {
-                        if (prevIndex === index) {
-                          return { ...selection, side: result }
-                        } else {
-                          return selection
-                        }
-                      })
-                    })
-                  }}
-                ></TextInput>
-                <Pressable
-                  style={{
-                    ...styles.iconBtn,
-                    backgroundColor:
-                      colorScheme === "dark"
-                        ? Colors.dark.background
-                        : Colors.light.background,
-                  }}
-                  onPress={() => {
-                    const newList = diceInputs.filter((_, prevIndex) => {
-                      return prevIndex !== index
-                    })
-                    setDiceInputs(newList)
-                  }}
-                >
-                  <AntDesign
-                    name="delete"
-                    size={24}
-                    color={
-                      colorScheme === "dark"
-                        ? Colors.dark.text
-                        : Colors.light.text
-                    }
-                  />
-                </Pressable>
-              </View>
-            )
-          })}
-
-          <View
-            style={{
-              alignItems: "flex-start",
-              width: Dimensions.get("window").width - 50,
-              marginTop: 10,
-            }}
-          >
-            <Pressable
-              onPress={handleAdd}
-              style={{
-                ...styles.btn,
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? Colors.dark.background
-                    : Colors.light.background,
-              }}
-            >
-              <Text
+                  })
+                }}
+              ></TextInput>
+              <Pressable
                 style={{
-                  color:
+                  ...styles.iconBtn,
+                  backgroundColor:
+                    colorScheme === "dark"
+                      ? Colors.dark.background
+                      : Colors.light.background,
+                }}
+                onPress={() => {
+                  const newList = diceInputs.filter((_, prevIndex) => {
+                    return prevIndex !== index
+                  })
+                  setDiceInputs(newList)
+                }}
+              >
+                <AntDesign
+                  name="delete"
+                  size={24}
+                  color={
                     colorScheme === "dark"
                       ? Colors.dark.text
-                      : Colors.light.text,
-                }}
-              >
-                Confirm
-              </Text>
-            </Pressable>
-          </View>
+                      : Colors.light.text
+                  }
+                />
+              </Pressable>
+            </View>
+          )
+        })}
+
+        <View
+          style={{
+            alignItems: "flex-start",
+            width: Dimensions.get("window").width - 50,
+            marginTop: 10,
+          }}
+        >
+          <Pressable
+            onPress={handleAdd}
+            style={{
+              ...styles.btn,
+              backgroundColor:
+                colorScheme === "dark"
+                  ? Colors.dark.background
+                  : Colors.light.background,
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  colorScheme === "dark" ? Colors.dark.text : Colors.light.text,
+              }}
+            >
+              Confirm
+            </Text>
+          </Pressable>
         </View>
-      </ImageBackground>
+      </View>
     </View>
   )
 }
