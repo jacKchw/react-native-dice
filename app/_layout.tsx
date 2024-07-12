@@ -18,6 +18,7 @@ export default function RootLayout() {
           Colors[colorScheme ?? "light"].background,
         headerShown: false,
         lazy: true,
+        unmountOnBlur: true,
       }}
       initialRouteName="dice"
     >

@@ -25,34 +25,49 @@ const backgrounds2 = [
   require("@/assets/images/defaul-wallpaper/fv_night.png"),
 ]
 
-const images = [
-  require("@/assets/images/defaul-wallpaper/act1-seq_1.png"),
-  require("@/assets/images/defaul-wallpaper/act2-seq_1.png"),
-  require("@/assets/images/defaul-wallpaper/act3-seq_1.png"),
+const acts = [
+  [
+    require("@/assets/images/defaul-wallpaper/act1-seq_1.png"),
+    require("@/assets/images/defaul-wallpaper/act1-seq_2.png"),
+  ],
+  [
+    require("@/assets/images/defaul-wallpaper/act2-seq_1.png"),
+    require("@/assets/images/defaul-wallpaper/act2-seq_2.png"),
+  ],
+  [
+    require("@/assets/images/defaul-wallpaper/act3-seq_1.png"),
+    require("@/assets/images/defaul-wallpaper/act3-seq_2.png"),
+  ],
 ]
 
-export const Wallpaper = () => {
-  // const [seq, setSeq] = useState<number>(0)
-  const hour = new Date().getHours()
-  const timePattern =
-    hour >= 5 && hour < 12
-      ? 0
-      : hour >= 12 && hour < 17
-      ? 1
-      : hour >= 17 && hour < 21
-      ? 2
-      : 3
+console.log("test")
 
-  const pattern = useMemo<number>(() => {
-    return Math.floor(Math.random() * 3)
+export const Wallpaper = () => {
+  const timePattern = useMemo(() => {
+    const hour = new Date().getHours()
+    const pattern =
+      hour >= 5 && hour < 12
+        ? 0
+        : hour >= 12 && hour < 17
+        ? 1
+        : hour >= 17 && hour < 21
+        ? 2
+        : 3
+    return pattern
   }, [])
 
-  // useEffect(() => {
-  //   const interval = setInterval(() => setSeq(prev=>prev+1), 1000)
-  //   return () => {
-  //     clearInterval(interval)
-  //   }
-  // }, [])
+  const actIndex = useMemo<any>(() => Math.floor(Math.random() * 3), [])
+
+  const [seq, setSeq] = useState<number>(0)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSeq((prev) => prev + 1)
+      console.log("update interval")
+    }, 1000)
+    return () => {
+      clearInterval(interval)
+    }
+  }, [])
 
   return (
     <>
@@ -67,7 +82,7 @@ export const Wallpaper = () => {
         style={styles.wallpaper}
       />
       <ImageBackground
-        source={images[pattern]}
+        source={acts[actIndex][seq % 2]}
         resizeMode="cover"
         style={styles.wallpaper}
       />
