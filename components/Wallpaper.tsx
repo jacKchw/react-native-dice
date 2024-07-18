@@ -1,5 +1,12 @@
+import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useState, useEffect, useMemo } from "react"
-import { ImageBackground, Dimensions, StyleSheet } from "react-native"
+import {
+  ImageBackground,
+  Dimensions,
+  StyleSheet,
+  ImageSourcePropType,
+} from "react-native"
+import RNFS from "react-native-fs"
 
 const styles = StyleSheet.create({
   wallpaper: {
@@ -38,6 +45,8 @@ const acts = [
   ],
 ]
 
+const timeNames = ["morning", "afternoon", "dusk", "ngiht"]
+
 const Act = () => {
   const actIndex = useMemo<any>(() => Math.floor(Math.random() * 3), [])
   const [seq, setSeq] = useState<number>(0)
@@ -71,16 +80,47 @@ export const Wallpaper = () => {
         : 3
     return pattern
   }, [])
+  const [backgroundImage, setBackgroundImage] = useState<ImageSourcePropType>(
+    backgrounds1[timePattern]
+  )
+
+  const [fvImage, setFvImage] = useState<ImageSourcePropType>(
+    backgrounds2[timePattern]
+  )
+
+  useEffect(() => {
+    AsyncStorage.getItem("bg_" + timeNames[timePattern]).then(
+      async (imagePath) => {
+        if (imagePath === null) return
+
+        const isExist = await RNFS.exists(imagePath)
+        if (isExist) {
+          setBackgroundImage({ uri: "file://" + imagePath })
+        }
+      }
+    )
+
+    AsyncStorage.getItem("fv_" + timeNames[timePattern]).then(
+      async (imagePath) => {
+        if (imagePath === null) return
+
+        const isExist = await RNFS.exists(imagePath)
+        if (isExist) {
+          setFvImage({ uri: "file://" + imagePath })
+        }
+      }
+    )
+  }, [timePattern])
 
   return (
     <>
       <ImageBackground
-        source={backgrounds1[timePattern]}
+        source={backgroundImage}
         resizeMode="cover"
         style={styles.wallpaper}
       />
       <ImageBackground
-        source={backgrounds2[timePattern]}
+        source={fvImage}
         resizeMode="cover"
         style={styles.wallpaper}
       />

@@ -22,6 +22,7 @@ export default function RootLayout() {
       }}
       initialRouteName="dice"
     >
+      <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen
         name="dice"
         options={{
@@ -52,7 +53,15 @@ export default function RootLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="index" options={{ href: null }} />
+      <Tabs.Screen
+        name="setting/index"
+        options={{
+          title: "setting",
+          tabBarIcon: ({ color, focused }) => (
+            <AntDesign name="setting" size={24} color={color} />
+          ),
+        }}
+      />
     </Tabs>
   )
 }
