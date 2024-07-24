@@ -119,11 +119,11 @@ export default function Index() {
         flex: 1,
       }}
     >
-      <Wallpaper />
+      {/* <Wallpaper /> */}
       <SafeAreaView
         style={{
-          width: Dimensions.get("window").width,
-          height: Dimensions.get("window").height,
+          // width: Dimensions.get("window").width,
+          // height: Dimensions.get("window").height,
           alignItems: "center",
           flex: 1,
         }}
