@@ -17,10 +17,11 @@ import { useFocusEffect } from "expo-router"
 
 import { getLogs, resetLogs, RollResult } from "@/utils/logs"
 import { DiceRollResult, LottoRollResult } from "@/utils/interface"
-import { Wallpaper } from "@/components/Wallpaper"
+import { useWallPaper } from "@/components/WallPaperProvider"
 
 export default function Index() {
   const colorScheme = useColorScheme() ?? "light"
+  const wallpaper = useWallPaper()
   const [logs, setRecords] = useState<RollResult[]>([])
 
   const styles = StyleSheet.create({
@@ -43,6 +44,7 @@ export default function Index() {
 
   useFocusEffect(
     useCallback(() => {
+      wallpaper.updateTimePattern()
       getLogs().then((savedLog) => {
         setRecords(savedLog)
       })
@@ -55,7 +57,6 @@ export default function Index() {
         flex: 1,
       }}
     >
-      <Wallpaper />
       <SafeAreaView
         style={{
           marginTop: StatusBar.currentHeight,

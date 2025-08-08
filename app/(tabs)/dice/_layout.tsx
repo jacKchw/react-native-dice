@@ -1,4 +1,3 @@
-import { WallPaperProvider } from "@/components/WallPaperProvider"
 import { Stack } from "expo-router"
 
 export default function RootLayout() {

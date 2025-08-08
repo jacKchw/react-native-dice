@@ -4,7 +4,6 @@ import {
   ScrollView,
   SafeAreaView,
   Dimensions,
-  ImageBackground,
   Pressable,
   StyleSheet,
   Text,
@@ -24,7 +23,7 @@ import {
   DiceRollResult,
 } from "@/utils/interface"
 import { sum } from "@/utils/sum"
-import { Wallpaper } from "@/components/Wallpaper"
+import { useWallPaper } from "@/components/WallPaperProvider"
 
 const baseDiceOptions: DiceOption[] = [
   { name: "1d6", dices: [{ num: 1, side: 6 }] },
@@ -85,6 +84,7 @@ export default function Index() {
   const [rolledDiceResult, setRolledDiceResult] = useState<DiceRollResult>()
   const [diceOptions, setDiceOptions] = useState<DiceOption[]>([])
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
+  const wallpaper = useWallPaper()
 
   const handleRoll = (diceOption: DiceOption) => {
     const resultPerDice = rollDice(diceOption.dices)
@@ -107,6 +107,7 @@ export default function Index() {
 
   useFocusEffect(
     useCallback(() => {
+      wallpaper.updateTimePattern()
       getData().then((options) => {
         setDiceOptions(options)
       })
@@ -114,219 +115,208 @@ export default function Index() {
   )
 
   return (
-    <View
+    <SafeAreaView
       style={{
+        alignItems: "center",
         flex: 1,
       }}
     >
-      {/* <Wallpaper /> */}
-      <SafeAreaView
+      {/* result display */}
+      <View
         style={{
-          // width: Dimensions.get("window").width,
-          // height: Dimensions.get("window").height,
-          alignItems: "center",
-          flex: 1,
+          width: Dimensions.get("window").width - 50,
+          minHeight: 100,
+          overflow: "hidden",
+          backgroundColor: Colors[colorScheme].background,
+          marginTop: 50,
+          marginBottom: 10,
+          padding: 10,
         }}
       >
-        {/* result display */}
-        <View
-          style={{
-            width: Dimensions.get("window").width - 50,
-            minHeight: 100,
-            overflow: "hidden",
-            backgroundColor: Colors[colorScheme].background,
-            marginTop: 50,
-            marginBottom: 10,
-            padding: 10,
-          }}
-        >
-          {rolledDiceResult && (
-            <>
-              <View
-                style={{
-                  width: Dimensions.get("window").width - 50,
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                }}
-              >
-                <ThemedText type="defaultSemiBold">
-                  {rolledDiceResult.option.name + ": "}
-                </ThemedText>
-                <ThemedText type="default">
-                  {rolledDiceResult.result
-                    .map((rollResultPerDice) => {
-                      return (
-                        rollResultPerDice.result +
-                        "(" +
-                        rollResultPerDice.side +
-                        ")"
-                      )
-                    })
-                    .join(" + ") +
-                    (rolledDiceResult.option.passScore?.type === "gt"
-                      ? " > " + rolledDiceResult.option.passScore?.score
-                      : rolledDiceResult.option.passScore?.type === "lt"
-                      ? " < " + rolledDiceResult.option.passScore.score
-                      : "")}
-                </ThemedText>
-              </View>
-              <View
-                style={{
-                  width: Dimensions.get("window").width - 50,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    fontWeight: "bold",
-                    fontSize: 30,
-                    color:
-                      rolledDiceResult.passFail === undefined
-                        ? Colors[colorScheme].text
-                        : rolledDiceResult.passFail
-                        ? "green"
-                        : "red",
-                  }}
-                >
-                  {rolledDiceResult.resultSum !== undefined &&
-                    rolledDiceResult.resultSum}
-                </Text>
-              </View>
-            </>
-          )}
-          {!rolledDiceResult && (
+        {rolledDiceResult && (
+          <>
             <View
               style={{
-                alignItems: "center",
-                justifyContent: "center",
-                height: 80,
+                width: Dimensions.get("window").width - 50,
+                flexDirection: "row",
+                flexWrap: "wrap",
               }}
             >
-              <ThemedText type="subtitle">Roll a dice</ThemedText>
+              <ThemedText type="defaultSemiBold">
+                {rolledDiceResult.option.name + ": "}
+              </ThemedText>
+              <ThemedText type="default">
+                {rolledDiceResult.result
+                  .map((rollResultPerDice) => {
+                    return (
+                      rollResultPerDice.result +
+                      "(" +
+                      rollResultPerDice.side +
+                      ")"
+                    )
+                  })
+                  .join(" + ") +
+                  (rolledDiceResult.option.passScore?.type === "gt"
+                    ? " > " + rolledDiceResult.option.passScore?.score
+                    : rolledDiceResult.option.passScore?.type === "lt"
+                    ? " < " + rolledDiceResult.option.passScore.score
+                    : "")}
+              </ThemedText>
             </View>
-          )}
-        </View>
-
-        {/* function button */}
-        <View
-          style={{
-            height: 40,
-            display: "flex",
-            width: Dimensions.get("window").width - 50,
-            justifyContent: "flex-end",
-            alignItems: "flex-end",
-            gap: 5,
-            flexDirection: "row",
-            marginBottom: 5,
-          }}
-        >
-          {deleteMode ? (
-            <Pressable
-              onPress={() => {
-                setDeleteMode(false)
-              }}
+            <View
               style={{
-                backgroundColor: Colors[colorScheme].background,
-                height: 40,
-                justifyContent: "center",
+                width: Dimensions.get("window").width - 50,
                 alignItems: "center",
-                borderRadius: 40,
-                paddingRight: 10,
-                paddingLeft: 10,
               }}
             >
               <Text
                 style={{
+                  fontWeight: "bold",
+                  fontSize: 30,
                   color:
-                    colorScheme === "dark"
-                      ? Colors.dark.text
-                      : Colors.light.text,
+                    rolledDiceResult.passFail === undefined
+                      ? Colors[colorScheme].text
+                      : rolledDiceResult.passFail
+                      ? "green"
+                      : "red",
                 }}
               >
-                OK
+                {rolledDiceResult.resultSum !== undefined &&
+                  rolledDiceResult.resultSum}
               </Text>
-            </Pressable>
-          ) : (
-            <>
-              <Link href="dice/add">
-                <View
-                  style={{
-                    ...styles.iconBtn,
-                    backgroundColor: Colors[colorScheme].background,
-                  }}
-                >
-                  <AntDesign
-                    name="plus"
-                    size={24}
-                    color={Colors[colorScheme].text}
-                  />
-                </View>
-              </Link>
-              <Pressable
-                onPress={() => {
-                  setDeleteMode(true)
-                }}
+            </View>
+          </>
+        )}
+        {!rolledDiceResult && (
+          <View
+            style={{
+              alignItems: "center",
+              justifyContent: "center",
+              height: 80,
+            }}
+          >
+            <ThemedText type="subtitle">Roll a dice</ThemedText>
+          </View>
+        )}
+      </View>
+
+      {/* function button */}
+      <View
+        style={{
+          height: 40,
+          display: "flex",
+          width: Dimensions.get("window").width - 50,
+          justifyContent: "flex-end",
+          alignItems: "flex-end",
+          gap: 5,
+          flexDirection: "row",
+          marginBottom: 5,
+        }}
+      >
+        {deleteMode ? (
+          <Pressable
+            onPress={() => {
+              setDeleteMode(false)
+            }}
+            style={{
+              backgroundColor: Colors[colorScheme].background,
+              height: 40,
+              justifyContent: "center",
+              alignItems: "center",
+              borderRadius: 40,
+              paddingRight: 10,
+              paddingLeft: 10,
+            }}
+          >
+            <Text
+              style={{
+                color:
+                  colorScheme === "dark" ? Colors.dark.text : Colors.light.text,
+              }}
+            >
+              OK
+            </Text>
+          </Pressable>
+        ) : (
+          <>
+            <Link href="dice/add">
+              <View
                 style={{
                   ...styles.iconBtn,
                   backgroundColor: Colors[colorScheme].background,
                 }}
               >
                 <AntDesign
-                  name="delete"
+                  name="plus"
                   size={24}
                   color={Colors[colorScheme].text}
                 />
-              </Pressable>
-            </>
-          )}
-        </View>
+              </View>
+            </Link>
+            <Pressable
+              onPress={() => {
+                setDeleteMode(true)
+              }}
+              style={{
+                ...styles.iconBtn,
+                backgroundColor: Colors[colorScheme].background,
+              }}
+            >
+              <AntDesign
+                name="delete"
+                size={24}
+                color={Colors[colorScheme].text}
+              />
+            </Pressable>
+          </>
+        )}
+      </View>
 
-        {/* dice options list */}
-        <ScrollView
-          style={{
-            width: Dimensions.get("window").width,
-          }}
-        >
-          {diceOptions.map((diceOption, index) => {
-            return (
-              <Pressable
-                onPress={() => {
-                  if (deleteMode) {
-                    const newList = diceOptions.filter((_, prevIndex) => {
-                      return prevIndex !== index
-                    })
-                    setData(newList).then(() => {
-                      setDiceOptions(newList)
-                    })
-                    return
-                  }
-                  handleRoll(diceOption)
-                }}
-                key={index}
+      {/* dice options list */}
+      <ScrollView
+        style={{
+          width: Dimensions.get("window").width,
+        }}
+      >
+        {diceOptions.map((diceOption, index) => {
+          return (
+            <Pressable
+              onPress={() => {
+                if (deleteMode) {
+                  const newList = diceOptions.filter((_, prevIndex) => {
+                    return prevIndex !== index
+                  })
+                  setData(newList).then(() => {
+                    setDiceOptions(newList)
+                  })
+                  return
+                }
+                handleRoll(diceOption)
+              }}
+              key={index}
+              style={{
+                ...styles.btn,
+                backgroundColor: deleteMode
+                  ? "#bf0202"
+                  : colorScheme === "dark"
+                  ? Colors.dark.background
+                  : Colors.light.background,
+              }}
+            >
+              <Text
                 style={{
-                  ...styles.btn,
-                  backgroundColor: deleteMode
-                    ? "#bf0202"
-                    : colorScheme === "dark"
-                    ? Colors.dark.background
-                    : Colors.light.background,
+                  color:
+                    colorScheme === "dark" || deleteMode
+                      ? Colors.dark.text
+                      : Colors.light.text,
                 }}
               >
-                <Text
-                  style={{
-                    color:
-                      colorScheme === "dark" || deleteMode
-                        ? Colors.dark.text
-                        : Colors.light.text,
-                  }}
-                >
-                  {diceOption.name}
-                </Text>
-              </Pressable>
-            )
-          })}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+                {diceOption.name}
+              </Text>
+            </Pressable>
+          )
+        })}
+      </ScrollView>
+    </SafeAreaView>
   )
 }

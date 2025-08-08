@@ -19,6 +19,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { saveLog } from "@/utils/logs"
 import { LottoOption, LottoRollResult } from "@/utils/interface"
 import { Wallpaper } from "@/components/Wallpaper"
+import { useWallPaper } from "@/components/WallPaperProvider"
 
 const baseLottoOptions: LottoOption[] = [
   { name: "おみくじ", options: ["大凶", "凶", "小吉"] },
@@ -68,6 +69,7 @@ export default function Index() {
   const [rolledLottoResult, setRolledLottoResult] = useState<LottoRollResult>()
   const [lottoOptions, setLottoOptions] = useState<LottoOption[]>([])
   const [deleteMode, setDeleteMode] = useState<boolean>(false)
+  const wallpaper = useWallPaper()
 
   const handleRoll = (lottoOption: LottoOption) => {
     const result = rollLotto(lottoOption.options)
@@ -83,6 +85,7 @@ export default function Index() {
 
   useFocusEffect(
     useCallback(() => {
+      wallpaper.updateTimePattern()
       getData().then((options) => {
         setLottoOptions(options)
       })
@@ -95,7 +98,6 @@ export default function Index() {
         flex: 1,
       }}
     >
-      <Wallpaper />
       <SafeAreaView
         style={{
           width: Dimensions.get("window").width,

@@ -18,7 +18,6 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { BackBtn } from "@/components/BackBtn"
 import RNPickerSelect from "react-native-picker-select"
-import { Wallpaper } from "@/components/Wallpaper"
 
 const styles = StyleSheet.create({
   btn: {
@@ -90,7 +89,6 @@ export default function Index() {
         flex: 1,
       }}
     >
-      <Wallpaper />
       <View
         style={{
           alignItems: "center",

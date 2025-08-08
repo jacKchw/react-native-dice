@@ -1,4 +1,4 @@
-import { Slot, Tabs } from "expo-router"
+import { Tabs } from "expo-router"
 import React from "react"
 
 import { Colors } from "@/constants/Colors"
@@ -6,8 +6,6 @@ import { useColorScheme } from "@/hooks/useColorScheme"
 import { MaterialCommunityIcons } from "@expo/vector-icons"
 import { AntDesign } from "@expo/vector-icons"
 import { Entypo } from "@expo/vector-icons"
-import { Wallpaper } from "@/components/Wallpaper"
-import { WallPaperProvider } from "@/components/WallPaperProvider"
 
 export default function RootLayout() {
   const colorScheme = useColorScheme()
@@ -21,7 +19,6 @@ export default function RootLayout() {
           tabBarInactiveBackgroundColor:
             Colors[colorScheme ?? "light"].background,
           headerShown: false,
-          lazy: true,
           unmountOnBlur: true,
         }}
         initialRouteName="dice"
